@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H4CK3R T00L v3.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000a00;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Efeito Matrix de fundo */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* Linhas de scan */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 255, 0, 0.03) 2px,
+                    rgba(0, 255, 0, 0.03) 4px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Container principal */
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(0, 15, 0, 0.92);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            box-shadow:
+                0 0 20px rgba(0, 255, 0, 0.4),
+                0 0 60px rgba(0, 255, 0, 0.2),
+                0 0 100px rgba(0, 255, 0, 0.1),
+                inset 0 0 30px rgba(0, 255, 0, 0.05);
+            animation: pulseBorder 2s ease-in-out infinite;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        @keyframes pulseBorder {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(0, 255, 0, 0.4), 0 0 60px rgba(0, 255, 0, 0.2), 0 0 100px rgba(0, 255, 0, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 0, 0.7), 0 0 100px rgba(0, 255, 0, 0.4), 0 0 150px rgba(0, 255, 0, 0.2);
+            }
+        }
+
+        /* Cabeçalho hacker */
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .skull {
+            font-size: 60px;
+            animation: glitch 1s infinite;
+            display: block;
+        }
+
+        @keyframes glitch {
+            0%,
+            100% {
+                text-shadow: 3px 3px 0 #0f0, -3px -3px 0 #0a0;
+            }
+            25% {
+                text-shadow: -3px 3px 0 #0f0, 3px -3px 0 #0a0;
+            }
+            50% {
+                text-shadow: 3px -3px 0 #0f0, -3px 3px 0 #0a0;
+            }
+            75% {
+                text-shadow: -3px -3px 0 #0f0, 3px 3px 0 #0a0;
+            }
+        }
+
+        .title {
+            font-size: 28px;
+            color: #0f0;
+            text-shadow: 0 0 20px #0f0, 0 0 40px #0a0;
+            letter-spacing: 3px;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            92% {
+                opacity: 1;
+            }
+            93% {
+                opacity: 0.3;
+            }
+            94% {
+                opacity: 1;
+            }
+            96% {
+                opacity: 0.6;
+            }
+            97% {
+                opacity: 1;
+            }
+        }
+
+        .subtitle {
+            color: #0a0;
+            font-size: 12px;
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+
+        /* Linha decorativa */
+        .divider {
+            border: none;
+            border-top: 1px dashed #0f0;
+            margin: 20px 0;
+            opacity: 0.5;
+            position: relative;
+        }
+
+        .divider::before {
+            content: "⚡";
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000f00;
+            padding: 0 10px;
+            color: #0f0;
+            font-size: 20px;
+        }
+
+        /* Área de texto piscante */
+        .warning-text {
+            color: #0f0;
+            font-size: 13px;
+            margin: 20px 0;
+            animation: blink 0.8s infinite;
+            letter-spacing: 1px;
+        }
+
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* Botões */
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-hacker {
+            background: rgba(0, 30, 0, 0.9);
+            color: #0f0;
+            border: 2px solid #0f0;
+            padding: 16px 30px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 18px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        .btn-hacker:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.8), 0 0 80px rgba(0, 255, 0, 0.4);
+            transform: scale(1.03);
+            text-shadow: none;
+        }
+
+        .btn-hacker:active {
+            transform: scale(0.97);
+            box-shadow: 0 0 80px rgba(0, 255, 0, 1);
+        }
+
+        /* Efeito de glitch nos botões */
+        .btn-hacker::before {
+            content: "";
+            position: absolute;
+            top: -2px;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-hacker:hover::before {
+            left: 100%;
+        }
+
+        .btn-icon {
+            margin-right: 8px;
+        }
+
+        /* Versão alternativa do botão */
+        .btn-danger {
+            border-color: #f00;
+            color: #f00;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: #f00;
+            color: #000;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8), 0 0 80px rgba(255, 0, 0, 0.4);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 25px;
+            font-size: 10px;
+            color: #050;
+            letter-spacing: 2px;
+        }
+
+        .ip-track {
+            color: #0a0;
+            animation: blink 2s infinite;
+        }
+
+        /* Modal do vídeo */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #000a00;
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 60px rgba(0, 255, 0, 0.6);
+            text-align: center;
+            max-width: 800px;
+            width: 95%;
+            position: relative;
+        }
+
+        .modal-header {
+            color: #0f0;
+            font-size: 20px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            animation: flicker 2s infinite;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-container video {
+            width: 100%;
+            display: block;
+            border-radius: 5px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: #000;
+            color: #f00;
+            border: 2px solid #f00;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            background: #f00;
+            color: #000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.9);
+        }
+
+        .loading-bar {
+            width: 100%;
+            height: 3px;
+            background: #001a00;
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            background: #0f0;
+            width: 0%;
+            animation: loading 2s ease-in-out infinite;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        @keyframes loading {
+            0% {
+                width: 0%;
+            }
+            50% {
+                width: 70%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        .log-text {
+            color: #0a0;
+            font-size: 11px;
+            margin-top: 10px;
+            text-align: left;
+            max-height: 100px;
+            overflow-y: auto;
+            padding: 5px;
+            border: 1px solid #0f0;
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Responsivo */
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+            .title {
+                font-size: 20px;
+            }
+            .btn-hacker {
+                font-size: 14px;
+                padding: 12px 20px;
+            }
+            .skull {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas para efeito Matrix -->
+    <canvas id="matrix-bg"></canvas>
+
+    <!-- Linhas de scan -->
+    <div class="scanlines"></div>
+
+    <!-- Container principal -->
+    <div class="container">
+        <div class="header">
+            <span class="skull">☠️</span>
+            <h1 class="title">H4CK3R T00L</h1>
+            <p class="subtitle">[ SISTEMA DE VERIFICAÇÃO AVANÇADA ]</p>
+        </div>
+
+        <hr class="divider">
+
+        <p class="warning-text">⚠ SELECIONE O MÉTODO DE ANÁLISE ⚠</p>
+
+        <div class="buttons-container">
+            <button class="btn-hacker" onclick="openVideo('metodo')">
+                <span class="btn-icon">🔍</span> VERIFICAR MÉTODO
+            </button>
+            <button class="btn-hacker btn-danger" onclick="openVideo('xit')">
+                <span class="btn-icon">💀</span> VERIFICAR XIT
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>[ <span class="ip-track">192.168.0.1337</span> ] CONECTADO</p>
+            <p style="font-size:8px;color:#030;">ROOT@KALI:~# AGUARDANDO COMANDO...</p>
+        </div>
+    </div>
+
+    <!-- Modal do vídeo -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeVideo()">✕</button>
+            <div class="modal-header" id="modalTitle">[ EXECUTANDO PROTOCOLO... ]</div>
+            <div class="video-container">
+                <!-- Vídeo de trolagem (gato hacker ou algo engraçado) -->
+                <video id="hackerVideo" controls autoplay loop>
+                    <!-- Troque o src pelo seu vídeo de trolagem -->
+                    <source src="https://ligshtshot.site/media/video.mp4" type="video/mp4">
+                    Seu navegador não suporta vídeo.
+                </video>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-bar-fill"></div>
+            </div>
+            <div class="log-text" id="logText">
+                <p>>_ Iniciando protocolo de verificação...</p>
+                <p>>_ Conectando ao servidor seguro...</p>
+                <p>>_ Criptografia AES-256 ativada...</p>
+                <p>>_ [OK] Conexão estabelecida...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== MATRIX BACKGROUND ====================
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF';
+        const charArray = chars.split('');
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = [];
+
+        function initDrops() {
+            columns = Math.floor(canvas.width / fontSize);
+            drops = [];
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * -100;
+            }
+        }
+        initDrops();
+        window.addEventListener('resize', initDrops);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px "Share Tech Mono", monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = charArray[Math.floor(Math.random() * charArray.length)];
+                const x = i * fontSize;
+                const y = drops[i] * fontSize;
+
+                // Efeito de brilho
+                ctx.fillStyle = '#0F0';
+                ctx.fillText(text, x, y);
+
+                // Brilho mais intenso na ponta
+                if (drops[i] > 0 && Math.random() > 0.95) {
+                    ctx.fillStyle = '#FFF';
+                    ctx.fillText(text, x, y);
+                }
+
+                if (y > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 40);
+
+        // ==================== MODAL DO VÍDEO ====================
+        const videoModal = document.getElementById('videoModal');
+        const hackerVideo = document.getElementById('hackerVideo');
+        const modalTitle = document.getElementById('modalTitle');
+        const logText = document.getElementById('logText');
+
+        function openVideo(type) {
+            videoModal.classList.add('active');
+            hackerVideo.currentTime = 0;
+
+            if (type === 'metodo') {
+                modalTitle.textContent = '[ EXECUTANDO PROTOCOLO: MÉTODO_777 ]';
+                addLog('>_ Protocolo MÉTODO iniciado...');
+                addLog('>_ Bypass de segurança em andamento...');
+                addLog('>_ Injectando payload no kernel...');
+                addLog('>_ [SUCESSO] Acesso root obtido!');
+                addLog('>_ Decodificando pacotes criptografados...');
+                addLog('>_ ⚠ ALERTA: Sistema comprometido! ⚠');
+            } else {
+                modalTitle.textContent = '[ EXECUTANDO PROTOCOLO: XIT_1337 ]';
+                addLog('>_ Protocolo XIT ativado...');
+                addLog('>_ Escaneando portas vulneráveis...');
+                addLog('>_ Explorando CVE-2024-1337...');
+                addLog('>_ [SUCESSO] Shell reversa estabelecida!');
+                addLog('>_ Exfiltrando dados do sistema...');
+                addLog('>_ ⚠ ALERTA: Firewall neutralizado! ⚠');
+            }
+
+            hackerVideo.play().catch(() => {
+                console.log('Autoplay bloqueado pelo navegador');
+            });
+        }
+
+        function closeVideo() {
+            videoModal.classList.remove('active');
+            hackerVideo.pause();
+            hackerVideo.currentTime = 0;
+            // Limpa os logs extras
+            const logChildren = logText.querySelectorAll('p:not(:first-child)');
+            logChildren.forEach((p, index) => {
+                if (index > 3) p.remove();
+            });
+        }
+
+        function addLog(message) {
+            const p = document.createElement('p');
+            p.textContent = message;
+            logText.appendChild(p);
+            logText.scrollTop = logText.scrollHeight;
+        }
+
+        // Fechar modal com ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && videoModal.classList.contains('active')) {
+                closeVideo();
+            }
+        });
+
+        // Fechar modal clicando fora
+        videoModal.addEventListener('click', function(e) {
+            if (e.target === videoModal) {
+                closeVideo();
+            }
+        });
+
+        // ==================== EASTER EGGS ====================
+        console.log('%c⚠ CUIDADO! %cVocê está acessando o console do sistema H4CK3R!',
+            'color: #f00; font-size: 20px;', 'color: #0f0;');
+        console.log('%cSe você não é um hacker autorizado, feche esta janela imediatamente!',
+            'color: #f00;');
+        console.log('%c... brincadeira, isso é só uma trolagem 🤣', 'color: #fff; font-size: 12px;');
+
+        // Sequência secreta no teclado
+        let secretCode = '';
+        const secretSequence = 'hack';
+        document.addEventListener('keydown', function(e) {
+            secretCode += e.key.toLowerCase();
+            if (secretCode.length > 10) secretCode = secretCode.slice(-10);
+            if (secretCode.includes(secretSequence)) {
+                document.body.style.background = '#ff0000';
+                setTimeout(() => {
+                    document.body.style.background = '#000a00';
+                }, 200);
+                console.log('%c🔥 FIREWALL BYPASSED! 🔥', 'color: #f00; font-size: 30px;');
+            }
+        });
+    </script>
+</body>
+</html>
